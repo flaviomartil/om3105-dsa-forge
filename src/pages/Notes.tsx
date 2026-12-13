@@ -22,14 +22,10 @@ export default function Notes() {
   const topic = params.get('topic') ?? TOPICS[0].id;
   const [q, setQ] = useState('');
   const [preview, setPreview] = useState(false);
-  const [draft, setDraft] = useState(c.notes[topic] ?? '');
-
-  useEffect(() => { setDraft(c.notes[topic] ?? ''); setPreview(false); }, [topic, course]);
-  useEffect(() => {
-    if (draft === (c.notes[topic] ?? '')) return;
-    const t = setTimeout(() => actions.setNote(course, topic, draft), 400);
-    return () => clearTimeout(t);
-  }, [draft, topic, course, c.notes]);
+  // The store already debounces persistence. Update it before navigating away.
+  const draft = c.notes[topic] ?? '';
+  const setDraft = (text: string) => actions.setNote(course, topic, text);
+  useEffect(() => setPreview(false), [topic, course]);
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();

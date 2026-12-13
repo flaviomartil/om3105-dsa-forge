@@ -1,20 +1,25 @@
 import java.util.*;
 
 class LRUCache {
-    private final int capacity;
-    private final LinkedHashMap<Integer, Integer> map;
 
-    public LRUCache(int capacity) {
-        this.capacity = capacity;
-        this.map = new LinkedHashMap<>(16, 0.75f, true);
-    }
+  Map<Integer, Integer> data = new HashMap<>();
+  Deque<Integer> age = new ArrayDeque<>();
+  int limit;
 
-    public int get(int key) {
-        return map.getOrDefault(key, -1);
-    }
+  public LRUCache(int size) {
+    limit = size;
+  }
 
-    public void put(int key, int value) {
-        map.put(key, value);
-        if (map.size() > capacity) map.remove(map.keySet().iterator().next());
-    }
+  public int get(int k) {
+    if (!data.containsKey(k)) return -1;
+    age.removeFirstOccurrence(k);
+    age.addLast(k);
+    return data.get(k);
+  }
+
+  public void put(int k, int v) {
+    data.put(k, v);
+    get(k);
+    if (age.size() > limit) data.remove(age.removeFirst());
+  }
 }

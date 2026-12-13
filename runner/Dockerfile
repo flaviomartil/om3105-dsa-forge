@@ -7,8 +7,8 @@ RUN apt-get update \
  && useradd --create-home --shell /usr/sbin/nologin sandbox
 
 WORKDIR /app
-COPY package.json ./
-RUN npm install --omit=dev
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev --ignore-scripts
 COPY server.js CompileServer.java ./
 COPY warmup ./warmup
 

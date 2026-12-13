@@ -87,7 +87,7 @@ export default function Scratchpad() {
     <div className="ws">
       <div className="ws-bar">
         <span style={{ fontWeight: 600 }}>Scratchpad</span>
-        <span className="faint small hide-sm">{course === 'java' ? 'Write a public class with main(). In-browser Java compiles as Java 8.' : 'Any Python 3 program; input() and sys.stdin read the box below.'}</span>
+        <span className="faint small hide-sm">{course === 'java' ? 'Write a public class with main(). Select a Java runner in Settings.' : 'Any Python 3 program; input() and sys.stdin read the box below.'}</span>
         <div className="grow" />
         <EngineStatus course={course} />
         <button className="btn sm ghost" onClick={() => change(DEFAULTS[course])}>Reset</button>

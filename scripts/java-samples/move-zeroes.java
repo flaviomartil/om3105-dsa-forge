@@ -1,7 +1,12 @@
+import java.util.*;
+
 class Solution {
-    public void moveZeroes(int[] nums) {
-        int w = 0;
-        for (int x : nums) if (x != 0) nums[w++] = x;
-        while (w < nums.length) nums[w++] = 0;
-    }
+
+  public void moveZeroes(int[] line) {
+    int[] kept = Arrays.stream(line)
+      .filter(v -> v != 0)
+      .toArray();
+    System.arraycopy(kept, 0, line, 0, kept.length);
+    Arrays.fill(line, kept.length, line.length, 0);
+  }
 }

@@ -64,7 +64,7 @@ export const GUIDED: Record<string, string[]> = {
 
 /** Hints for problems that are not in the LeetCode map. */
 export const EXTRA_HINTS: Record<string, string[]> = {
-  'maximum-sum-subarray-of-size-k': ['Compute the first window\'s sum.', 'Slide by one: add the entering element, subtract the leaving one.', 'Track the maximum window sum.'],
+  'maximum-sum-subarray-of-size-k': ['How many readings belong to each candidate?', 'Two neighboring candidates share all but one reading.', 'Update the total by the difference of the incoming and outgoing values. Initialize the record with a full block.'],
 };
 
 const isSolved = (s?: string) => s === 'solved' || s === 'solved-with-help';

@@ -522,6 +522,7 @@ export interface CaseResult {
 /** Splits raw stdout into per-case results using marker lines. */
 export function parseRun(stdout: string, count: number): { cases: CaseResult[]; trailing: string } {
   const cases: CaseResult[] = [];
+  const seen = new Set<number>();
   let buf: string[] = [];
   for (const line of stdout.split('\n')) {
     const at = line.indexOf(MARKER);
@@ -529,6 +530,11 @@ export function parseRun(stdout: string, count: number): { cases: CaseResult[]; 
       if (at > 0) buf.push(line.slice(0, at));
       try {
         const r = JSON.parse(line.slice(at + MARKER.length));
+        if (!Number.isInteger(r?.i) || r.i < 0 || r.i >= count || seen.has(r.i) || typeof r.ok !== 'boolean') {
+          buf.push(line);
+          continue;
+        }
+        seen.add(r.i);
         cases.push({ index: r.i, ok: r.ok, output: r.out, error: r.err, micros: r.us, stdout: buf.join('\n') });
       } catch {
         buf.push(line);
@@ -537,7 +543,6 @@ export function parseRun(stdout: string, count: number): { cases: CaseResult[]; 
       buf = [];
     } else buf.push(line);
   }
-  void count;
   return { cases, trailing: buf.join('\n').replace(/\n+$/, '') };
 }
 

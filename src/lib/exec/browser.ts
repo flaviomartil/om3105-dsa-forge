@@ -9,6 +9,8 @@ type StatusFn = (lang: CourseId, state: 'idle' | 'loading' | 'ready' | 'error', 
 let onStatus: StatusFn = () => {};
 export const setBrowserStatusListener = (fn: StatusFn) => { onStatus = fn; };
 
+export const localJava = import.meta.env.DEV && import.meta.env.VITE_LOCAL_JAVA === 'true'
+  && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 const base = import.meta.env.BASE_URL;
 
 // ---------------------------------------------------------------- Python
@@ -100,7 +102,7 @@ window.addEventListener('message', (e) => {
 function getFrame(): Promise<void> {
   if (frame && frameReady) return frameReady;
   frame = document.createElement('iframe');
-  frame.src = `${base}cheerpj-runner.html`;
+  frame.src = `${base}scripts/cheerpj/runner.html`;
   frame.title = 'Java runtime';
   frame.setAttribute('aria-hidden', 'true');
   frame.style.cssText = 'position:fixed;width:1px;height:1px;left:-10px;top:-10px;border:0;opacity:0;pointer-events:none;';
@@ -127,6 +129,7 @@ function killFrame() {
 }
 
 export async function preloadJava() {
+  if (!localJava) return;
   await getFrame();
   frame?.contentWindow?.postMessage({ type: 'preload' }, '*');
 }
@@ -145,6 +148,10 @@ function splitJavaOutput(text: string): { compileOutput?: string; stdout: string
 }
 
 async function runJava(req: ExecRequest): Promise<ExecResult> {
+  if (!localJava) return {
+    engine: 'browser', status: 'engine-error', stdout: '', stderr: '', wallMs: 0, exitCode: null,
+    message: 'Browser Java is unavailable in this build. Choose Auto or Server only in Settings and connect a Java runner.',
+  };
   await getFrame();
   const id = ++seq;
   const mainClass = req.mainClass ?? 'Main';

@@ -1,9 +1,10 @@
 /* Picks an engine for each run: the self-hosted Piston server when reachable,
    otherwise the in-browser WebAssembly engines. */
+import { createDiscovery } from './discovery';
 import { useSyncExternalStore } from 'react';
 import type { CourseId, Settings } from '../../types';
 import { pistonExecute, pistonRuntimes } from './piston';
-import { preloadJava, preloadPython, runInBrowser, setBrowserStatusListener } from './browser';
+import { localJava, preloadJava, preloadPython, runInBrowser, setBrowserStatusListener } from './browser';
 import type { EngineState, ExecRequest, ExecResult } from './types';
 
 export type { ExecRequest, ExecResult } from './types';
@@ -18,23 +19,8 @@ setBrowserStatusListener((lang, s, message) => {
 
 export const useEngineState = () => useSyncExternalStore((l) => { listeners.add(l); return () => listeners.delete(l); }, () => state);
 
-let lastCheck = 0;
-let lastUrl = '';
-export async function checkServer(url: string, force = false): Promise<boolean> {
-  if (!url) { set({ server: 'offline', serverRuntimes: [] }); return false; }
-  if (!force && url === lastUrl && Date.now() - lastCheck < 30000 && state.server !== 'unknown') return state.server === 'online';
-  lastUrl = url;
-  lastCheck = Date.now();
-  set({ server: 'checking' });
-  try {
-    const rts = await pistonRuntimes(url);
-    set({ server: 'online', serverRuntimes: rts });
-    return true;
-  } catch {
-    set({ server: 'offline', serverRuntimes: [] });
-    return false;
-  }
-}
+const discovery = createDiscovery(pistonRuntimes, set);
+export const checkServer = discovery.check;
 
 export function serverHas(lang: CourseId): boolean {
   return state.serverRuntimes.some((r) => r.startsWith(lang === 'java' ? 'java-' : 'python-'));
@@ -42,11 +28,13 @@ export function serverHas(lang: CourseId): boolean {
 
 export function activeEngine(settings: Settings, lang: CourseId): 'server' | 'browser' {
   if (settings.engine === 'browser') return 'browser';
+  if (lang === 'java' && !localJava) return 'server';
   if (settings.engine === 'server') return 'server';
   return state.server === 'online' && serverHas(lang) ? 'server' : 'browser';
 }
 
 export async function execute(settings: Settings, req: ExecRequest): Promise<ExecResult> {
+  const requiresServer = settings.engine === 'server' || (req.language === 'java' && !localJava);
   if (settings.engine !== 'browser') {
     const online = await checkServer(settings.pistonUrl);
     if (online && serverHas(req.language)) {
@@ -56,14 +44,14 @@ export async function execute(settings: Settings, req: ExecRequest): Promise<Exe
         set({ lastUsed: 'server' });
         return r;
       } catch (e) {
-        if (settings.engine === 'server') {
+        if (requiresServer) {
           return { engine: 'server', status: 'engine-error', stdout: '', stderr: '', exitCode: null, wallMs: 0, message: `Code server request failed: ${(e as Error).message}` };
         }
-        set({ server: 'offline' });
+        discovery.invalidate();
       }
-    } else if (settings.engine === 'server') {
+    } else if (requiresServer) {
       return { engine: 'server', status: 'engine-error', stdout: '', stderr: '', exitCode: null, wallMs: 0,
-        message: `The code server at ${settings.pistonUrl} is not reachable or has no ${req.language} runtime. If it was asleep, try again in a minute, or switch the engine to Auto/Browser in Settings.` };
+        message: `The code server at ${settings.pistonUrl} is not reachable or has no ${req.language} runtime. If it was asleep, try again in a minute. Check the server URL in Settings.` };
     }
   }
   const r = await runInBrowser(req);

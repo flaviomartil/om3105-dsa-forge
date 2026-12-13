@@ -1,25 +1,19 @@
+import java.util.*;
+
 class Trie {
-    private final Trie[] next = new Trie[26];
-    private boolean end;
 
-    public Trie() {}
+  NavigableSet<String> words = new TreeSet<>();
 
-    public void insert(String word) {
-        Trie t = this;
-        for (char c : word.toCharArray()) {
-            if (t.next[c - 'a'] == null) t.next[c - 'a'] = new Trie();
-            t = t.next[c - 'a'];
-        }
-        t.end = true;
-    }
+  public void insert(String s) {
+    words.add(s);
+  }
 
-    public boolean search(String word) { Trie t = walk(word); return t != null && t.end; }
+  public boolean search(String s) {
+    return words.contains(s);
+  }
 
-    public boolean startsWith(String prefix) { return walk(prefix) != null; }
-
-    private Trie walk(String s) {
-        Trie t = this;
-        for (char c : s.toCharArray()) { t = t.next[c - 'a']; if (t == null) return null; }
-        return t;
-    }
+  public boolean startsWith(String p) {
+    String word = words.ceiling(p);
+    return word != null && word.startsWith(p);
+  }
 }

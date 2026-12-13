@@ -1,18 +1,16 @@
 import java.util.*;
 
 class MedianFinder {
-    private final PriorityQueue<Integer> lo = new PriorityQueue<>(Collections.reverseOrder());
-    private final PriorityQueue<Integer> hi = new PriorityQueue<>();
 
-    public MedianFinder() {}
+  List<Integer> values = new ArrayList<>();
 
-    public void addNum(int num) {
-        lo.offer(num);
-        hi.offer(lo.poll());
-        if (hi.size() > lo.size()) lo.offer(hi.poll());
-    }
+  public void addNum(int x) {
+    int at = Collections.binarySearch(values, x);
+    values.add(at < 0 ? ~at : at, x);
+  }
 
-    public double findMedian() {
-        return lo.size() > hi.size() ? lo.peek() : (lo.peek() + hi.peek()) / 2.0;
-    }
+  public double findMedian() {
+    int n = values.size();
+    return values.get(n / 2) * 0.5 + values.get((n - 1) / 2) * 0.5;
+  }
 }

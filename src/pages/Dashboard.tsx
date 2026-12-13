@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useCourse } from '../App';
 import { READINESS_TARGETS, readiness, streak, topicStats, weakTopics } from '../lib/stats';
 import { addDays, today } from '../lib/srs';
-import { reviewQueue } from '../lib/items';
+import { activeReviews, reviewQueue } from '../lib/items';
 import { PATTERN_LABEL, TOPIC_BY_ID, CORE_PATTERNS } from '../data/topics';
 import { Bar, plural } from '../components/ui';
 
@@ -15,7 +15,7 @@ export default function Dashboard() {
   const r = readiness(c);
   const due = reviewQueue(course, c, 100_000);
   const overdue = due.filter((x) => x.due < today()).length;
-  const upcoming = Object.values(c.reviews).filter((x) => x.due > today() && x.due <= addDays(today(), 7)).length;
+  const upcoming = activeReviews(c).filter((x) => x.due > today() && x.due <= addDays(today(), 7)).length;
   const t = today();
   const heat = Array.from({ length: 60 }, (_, i) => addDays(t, i - 59));
   const level = (n: number) => (n === 0 ? '' : n < 3 ? 'l1' : n < 8 ? 'l2' : 'l3');

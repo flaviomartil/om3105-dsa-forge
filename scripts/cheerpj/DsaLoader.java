@@ -3,7 +3,7 @@
  * args: <outDir> <mainClass> <sourceFile> <stdinFile>
  * Compiles the source with the in-process javac, then loads the classes through a
  * fresh URLClassLoader so every run sees the newest code without restarting the JVM.
- * Rebuild with: npm run build:loader (compiles with --release 8 and packs public/cheerpj/dsaloader.jar)
+ * Rebuild with: npm run build:loader (compiles with --release 8 and packs scripts/cheerpj/dsaloader.jar)
  */
 import java.io.File;
 import java.io.FileInputStream;
