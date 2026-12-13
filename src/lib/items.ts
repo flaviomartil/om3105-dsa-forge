@@ -24,13 +24,17 @@ export function itemTopic(item: ReviewItem, cards?: Map<string, Flashcard>): str
   return cards?.get(item.refId)?.topic;
 }
 
+// Keep retired question hashes in stored backups, but never count them as actionable.
+export function activeReviews(c: CourseState): ReviewItem[] {
+  const cards = cardMap(c.course, c);
+  return Object.values(c.reviews).filter(r => r.kind !== 'card' || cards.has(r.refId));
+}
+
 /** Today's revision queue, capped, highest priority first. Orphaned items (deleted cards) are skipped. */
 export function reviewQueue(course: CourseId, c: CourseState, cap: number, kinds?: ReviewItem['kind'][]): ReviewItem[] {
-  const cards = cardMap(course, c);
-  return Object.values(c.reviews)
+  return activeReviews(c)
     .filter((r) => isDue(r))
     .filter((r) => (kinds ? kinds.includes(r.kind) : true))
-    .filter((r) => r.kind !== 'card' || cards.has(r.refId))
     .filter((r) => r.kind !== 'problem' || PROBLEM_BY_ID[r.refId])
     .sort((a, b) => priority(b) - priority(a))
     .slice(0, cap);

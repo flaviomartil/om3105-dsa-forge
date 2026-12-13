@@ -30,6 +30,9 @@ jobs:
           TZ: America/New_York
       - run: npm run typecheck
       - run: npm run verify:map
+      - run: npm run gen:expected
+      - run: git diff --exit-code -- src/data/expected.json
+      - run: npm run build:loader
       - run: npm run build
       - run: npm run verify:problems
       - run: node --check runner/server.js

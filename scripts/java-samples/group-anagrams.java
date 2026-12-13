@@ -1,13 +1,16 @@
 import java.util.*;
 
 class Solution {
-    public List<List<String>> groupAnagrams(String[] strs) {
-        Map<String, List<String>> groups = new HashMap<>();
-        for (String s : strs) {
-            char[] c = s.toCharArray();
-            Arrays.sort(c);
-            groups.computeIfAbsent(new String(c), k -> new ArrayList<>()).add(s);
-        }
-        return new ArrayList<>(groups.values());
+
+  public List<List<String>> groupAnagrams(String[] words) {
+    Map<String, List<String>> result = new TreeMap<>();
+    for (String word : words) {
+      int[] hits = new int[26];
+      for (char ch : word.toCharArray()) hits[ch - 'a']++;
+      result
+        .computeIfAbsent(Arrays.toString(hits), k -> new ArrayList<>())
+        .add(word);
     }
+    return new ArrayList<>(result.values());
+  }
 }

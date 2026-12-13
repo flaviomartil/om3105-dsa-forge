@@ -19,6 +19,7 @@ export default function Flashcards() {
   const [newTopic, setNewTopic] = useState(TOPICS[0].id);
   const [flipped, setFlipped] = useState<Record<string, boolean>>({});
 
+  const replacements = builtin.filter(x => c.lessonsDone[x.topic] && !c.reviews[`card:${x.id}`]);
   const due = cards.filter((x) => { const r = c.reviews[`card:${x.id}`]; return r && isDue(r); }).length;
   const enrolled = cards.filter((x) => c.reviews[`card:${x.id}`]).length;
   const shown = cards.filter((x) => {
@@ -47,6 +48,14 @@ export default function Flashcards() {
         <Link className="btn primary" to="/revise">Review due cards</Link>
       </div>
 
+      {replacements.length > 0 && (
+        <div className="callout">
+          Completed lessons have new cards. Your current schedules will stay unchanged.{' '}
+          <button className="btn sm" onClick={() => actions.enrollReplacementCards(course)}>
+            Schedule {replacements.length} new cards for tomorrow
+          </button>
+        </div>
+      )}
       <div className="cols">
         <div>
           <div className="row wrap" style={{ marginBottom: 12 }}>

@@ -1,3 +1,4 @@
+import { activeReviews } from '../lib/items';
 import { checkBackup } from '../lib/backup';
 import { useSyncExternalStore } from 'react';
 import type { CodeRecord, CourseId, CourseState, Flashcard, InterviewSession, ProblemLog, Rating, ReviewItem, Settings } from '../types';
@@ -238,6 +239,20 @@ export const actions = {
         if (p) problems = { ...problems, [item.refId]: { ...p, wrong: p.wrong + 1, updatedAt: Date.now() } };
       }
       return { ...c, reviews, problems, activity: bump(c) };
+    });
+  },
+
+  enrollReplacementCards(course: CourseId) {
+    updateCourse(course, c => {
+      const reviews = { ...c.reviews };
+      for (const topic of Object.keys(c.lessonsDone)) {
+        if (!c.lessonsDone[topic]) continue;
+        for (const card of topicCards(course, topic)) {
+          const key = 'card:' + card.id;
+          if (!reviews[key]) reviews[key] = newItem('card', card.id);
+        }
+      }
+      return { ...c, reviews };
     });
   },
 
@@ -501,5 +516,5 @@ export function currentDay(c: CourseState, total: number): number {
 }
 
 export function dueReviews(c: CourseState, on = today()): ReviewItem[] {
-  return Object.values(c.reviews).filter((r) => r.due <= on);
+  return activeReviews(c).filter((r) => r.due <= on);
 }

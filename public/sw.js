@@ -1,11 +1,10 @@
-/* Caches the large in-browser runtimes (Pyodide, CheerpJ, tools.jar) after their first download,
-   so later sessions start faster and work offline. Range requests (used by CheerpJ for jar chunks)
-   are passed through untouched; the browser HTTP cache handles those. */
-const CACHE = 'dsaforge-runtimes-v1';
-const CACHEABLE = [/^https:\/\/cdn\.jsdelivr\.net\/pyodide\//, /^https:\/\/cjrtnc\.leaningtech\.com\//, /\/tools\.jar$/, /\/cheerpj\/dsaloader\.jar$/];
-
+// Cache only Pyodide downloads. Remove the retired mixed Java/Python cache on upgrade.
+const CACHE = 'dsaforge-pyodide-v2';
+const CACHEABLE = [/^https:\/\/cdn\.jsdelivr\.net\/pyodide\//];
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.delete('dsaforge-runtimes-v1').then(() => self.clients.claim())
+));
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;

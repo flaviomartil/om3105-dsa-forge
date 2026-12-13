@@ -10,7 +10,7 @@ const DETAILS: Record<CourseId, { title: string; lines: string[] }> = {
   },
   java: {
     title: 'DSA with Java',
-    lines: ['Arrays, StringBuilder, Collections Framework, Comparator', 'LeetCode-style Solution classes', 'Runs on the code server or in the browser via CheerpJ'],
+    lines: ['Arrays, StringBuilder, Collections Framework, Comparator', 'LeetCode-style Solution classes', 'Runs on a Java code server'],
   },
 };
 

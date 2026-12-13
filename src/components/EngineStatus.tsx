@@ -1,3 +1,4 @@
+import { localJava } from '../lib/exec/browser';
 import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { activeEngine, checkServer, useEngineState } from '../lib/exec';
@@ -26,9 +27,15 @@ export function EngineStatus({ compact, course }: { compact?: boolean; course?: 
     dot = browserState === 'ready' ? 'online' : browserState === 'loading' ? 'loading' : browserState === 'error' ? 'error' : 'offline';
     label = browserState === 'loading' ? `Browser, ${lang === 'java' ? 'warming up JVM' : 'loading Pyodide'}…` : browserState === 'error' ? 'Browser, error' : 'Browser';
   }
+  if (lang === 'java' && !localJava && engine === 'browser') {
+    return <Link to="/settings">Java needs a server · Settings</Link>;
+  }
   const title = engine === 'server'
     ? `Running on the code server at ${settings.pistonUrl}`
     : `Running in your browser (${lang === 'java' ? 'CheerpJ, Java 8 syntax; the first warm-up takes about a minute' : 'Pyodide, Python 3.12'}). ${settings.engine === 'auto' ? 'Code server not reachable.' : ''}${st.browserMessage && browserState === 'error' ? ' ' + st.browserMessage : ''}`;
+  if (engine === 'server' && st.server === 'online' && !st.serverRuntimes.some(r => r.startsWith(lang + '-'))) {
+    label = 'Runtime unavailable'; dot = 'offline';
+  }
   if (compact) {
     return (
       <Link to="/settings" className="spread" style={{ color: 'inherit' }} title={title}>

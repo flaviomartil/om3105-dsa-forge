@@ -19,7 +19,8 @@ __pycache__/
 # Piston runtime packages, installed by piston/install-runtimes.sh
 piston/data
 
-# downloaded by `npm run fetch:tools-jar` (JDK 8, GPLv2+CE)
+# Local development only. Never distribute Java compiler or helper archives.
+scripts/cheerpj/*.jar
 public/tools.jar
 
 .vercel

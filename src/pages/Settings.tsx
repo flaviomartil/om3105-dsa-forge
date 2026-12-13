@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { useCourse } from '../App';
 import { actions, exportData, importData } from '../store/store';
+import { localJava } from '../lib/exec/browser';
 import { checkServer, useEngineState } from '../lib/exec';
 import { EngineStatus } from '../components/EngineStatus';
 import { toast } from '../components/ui';
@@ -65,7 +66,7 @@ export default function SettingsPage() {
         <div className="section-title"><h2>Code execution</h2><EngineStatus /></div>
         <label className="field"><span>Engine</span>
           <div className="seg">
-            <button aria-pressed={settings.engine === 'auto'} onClick={() => set({ engine: 'auto' })}>Auto (server, else browser)</button>
+            <button aria-pressed={settings.engine === 'auto'} onClick={() => set({ engine: 'auto' })}>Auto</button>
             <button aria-pressed={settings.engine === 'server'} onClick={() => set({ engine: 'server' })}>Server only</button>
             <button aria-pressed={settings.engine === 'browser'} onClick={() => set({ engine: 'browser' })}>Browser only</button>
           </div>
@@ -96,8 +97,9 @@ export default function SettingsPage() {
           </label>
         </div>
         <div className="callout small stack">
-          <div><strong>Server (recommended):</strong> real CPython and a real JDK. The hosted app uses the cloud runner (<code>runner/</code>, on Render), which sleeps when idle, so the first run after a break can take up to a minute while it wakes; until then runs fall back to the browser. For local development you can run Piston instead: <code>cd piston && docker compose up -d && ./install-runtimes.sh</code> and use <code>http://localhost:2000</code>.</div>
-          <div><strong>Browser fallback:</strong> Python runs in Pyodide (CPython compiled to WebAssembly, ~10 MB on first use, then cached). Java runs in CheerpJ, a Java 8 JVM in the browser; it needs <code>public/tools.jar</code> (<code>npm run fetch:tools-jar</code>) and compiles Java 8 syntax only (no <code>var</code>, records or <code>List.of</code>).</div>
+          <div><strong>Server (recommended):</strong> real CPython and a real JDK. The hosted app uses the cloud runner (<code>runner/</code>, on Render), which sleeps when idle, so the first run after a break can take up to a minute while it wakes; Python can run locally while it wakes. For local development you can run Piston instead: <code>cd piston && docker compose up -d && ./install-runtimes.sh</code> and use <code>http://localhost:2000</code>.</div>
+          <div><strong>Browser fallback</strong> · Python uses Pyodide. {localJava ? <span>Local Java 8 support · <a href="https://cheerpj.com/" target="_blank" rel="noreferrer">Built with CheerpJ</a></span> : 'Java requires Auto or Server only and a reachable Java runner. Browser only never sends code to a server.'}</div>
+          {import.meta.env.PROD && <a href={import.meta.env.BASE_URL + 'THIRD-PARTY-NOTICES.txt'}>Third-party notices</a>}
           <div>The memory cap applies to Python on the server. On the server Java relies on the time limit, and in the browser neither cap can be enforced strictly, the time limit is, by terminating the runtime.</div>
         </div>
       </section>

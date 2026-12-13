@@ -5,13 +5,12 @@
   "scripts": {
     "dev": "vite",
     "test": "node --import tsx --test scripts/*.test.ts",
-    "build": "vite build",
+    "build": "vite build && node scripts/notices.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "verify:problems": "tsx scripts/verify-problems.ts",
-    "fetch:tools-jar": "bash scripts/fetch-tools-jar.sh",
     "gen:expected": "tsx scripts/gen-expected.ts",
-    "build:loader": "T=$(mktemp -d) && javac --release 8 -nowarn -d $T scripts/cheerpj/DsaLoader.java && (cd $T && jar cf \"$OLDPWD/public/cheerpj/dsaloader.jar\" DsaLoader.class)",
+    "build:loader": "T=$(mktemp -d) && javac --release 8 -nowarn -d $T scripts/cheerpj/DsaLoader.java && (cd $T && jar cf \"$OLDPWD/scripts/cheerpj/dsaloader.jar\" DsaLoader.class)",
     "verify:map": "tsx scripts/verify-map.ts"
   },
   "type": "module",

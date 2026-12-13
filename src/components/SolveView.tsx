@@ -181,7 +181,7 @@ function ResultView({ outcome: o, busy, runError, caseIdx, setCaseIdx, afterAcce
   outcome: JudgeOutcome | null; busy: false | 'run' | 'submit'; runError: string | null;
   caseIdx: number; setCaseIdx: (i: number) => void; afterAccepted?: (o: JudgeOutcome) => ReactNode;
 }) {
-  if (busy) return <div className="faint small">{busy === 'run' ? 'Running…' : 'Judging against all tests…'} The first in-browser run downloads the runtime and can take a while; later runs are fast.</div>;
+  if (busy) return <div className="faint small">{busy === 'run' ? 'Running…' : 'Judging against all tests…'} The first run may take longer while the engine starts.</div>;
   if (runError) return <div className="callout err small">{runError}</div>;
   if (!o) return <div className="faint small">Run your code to see output here.</div>;
   const ok = o.verdict === 'Accepted' || (o.kind === 'run' && o.verdict === 'Finished' && o.cases.every((x) => x.ok));

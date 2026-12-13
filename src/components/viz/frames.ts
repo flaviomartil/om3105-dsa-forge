@@ -44,7 +44,7 @@ function twoPointers(): Frame[] {
 }
 
 function slidingWindow(): Frame[] {
-  const s = 'abcabcbb'.split('');
+  const s = 'mintimix'.split('');
   const f: Frame[] = [arr(s, 'Longest substring without repeats. The window [L, R] always holds distinct characters.')];
   const last: Record<string, number> = {};
   let left = 0, best = 0;

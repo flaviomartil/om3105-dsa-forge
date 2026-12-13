@@ -30,7 +30,7 @@ Most DSA prep I tried was either a list of 200 LeetCode links or a video course.
 |---|---|
 | Frontend | React 18, TypeScript, Vite, React Router, Monaco editor |
 | Auth and data | Firebase Authentication, Cloud Firestore (offline cache on) |
-| Code execution | Cloud runner on Render (Node + Python + JDK in Docker), with Pyodide and CheerpJ as in-browser fallbacks |
+| Code execution | Cloud runner on Render (Node + Python + JDK in Docker), with Pyodide for browser Python |
 | Hosting | Vercel (web app), Render (runner) |
 
 ## How code execution works
@@ -39,8 +39,8 @@ You only write the solution (a function in Python, a `Solution` class in Java). 
 
 There are three engines, picked automatically (Settings → Code execution lets you force one):
 
-1. **Cloud runner** (`runner/`), deployed on Render. It runs real CPython 3.11 and JDK 17. It only accepts requests that carry a valid Firebase ID token from this app, rate-limits each user, and runs code as an unprivileged user with time, memory, process and output limits. On Render's free plan it sleeps when idle, so the first run after a break can take up to a minute; during that time runs fall back to the browser.
-2. **In the browser:** Python through Pyodide (CPython compiled to WebAssembly) and Java through CheerpJ (a Java 8 JVM in WebAssembly). Slower to start and Java 8 syntax only, but needs no server at all.
+1. **Cloud runner** (`runner/`), deployed on Render. It runs real CPython 3.11 and JDK 17. It only accepts requests that carry a valid Firebase ID token from this app, rate-limits each user, and runs code as an unprivileged user with time, memory, process and output limits. On Render's free plan it sleeps when idle, so the first run after a break can take up to a minute; during that time Python can fall back to the browser. Retry Java when the server is ready.
+2. **In the browser** Python runs via Pyodide. The optional [local Java setup](THIRD_PARTY.md#optional-browser-java-for-private-local-development) is for private development only.
 3. **Piston** (`piston/`), for local development: a Docker setup with stronger sandboxing. I couldn't host it on Render because it needs a privileged container, which is why the runner exists.
 
 The runner speaks the same API as Piston, so the frontend has one client for both.
@@ -56,8 +56,8 @@ src/
   components/   editor, visualizer, shared UI
 runner/         cloud code runner (deployed on Render)
 piston/         local Piston setup (Docker)
-scripts/        problem verification, expected-output generation, CheerpJ loader
-public/         Pyodide worker, CheerpJ runner page, service worker
+scripts/        problem verification, expected-output generation, optional local Java adapter
+public/         Pyodide worker, favicon and service worker
 ```
 
 ## Running it locally
@@ -72,13 +72,11 @@ npm run dev                 # http://localhost:5173
 
 For interactive use, register a web app in your own Firebase development project. Enable Firestore and Email/Password authentication, add localhost to the authorized domains and optionally enable Google sign-in. Apply the repository's Firestore rules to **your development project**. The checked-in Firebase CLI default targets the hosted project. Always specify your own project explicitly. Restart Vite after editing `.env`. All `VITE_*` values are public in the browser.
 
-Python can run in the browser without Docker. Browser Java also needs the optional compiler below. Both engines download runtime files on first use. Review [redistribution requirements](THIRD_PARTY.md) before hosting these files.
+Python runs in the browser without Docker. For Java, configure a trusted server. Browser-only mode never sends code to the server.
 
 Optional extras:
 
 ```bash
-npm run fetch:tools-jar     # javac for in-browser Java (downloads a JDK 8 once, keeps 18 MB)
-
 cd runner && docker build -t dsa-runner . \
   && docker run --rm -p 127.0.0.1:10000:10000 -e FIREBASE_PROJECT_ID=your-dev-id dsa-runner
 ```
@@ -89,7 +87,7 @@ Or use Piston locally: see [`piston/README.md`](piston/README.md).
 
 ## Deployment
 
-- **Web app (Vercel):** `vercel.json` fetches `tools.jar` and runs the Vite build. The `VITE_FIREBASE_*` variables and `VITE_RUNNER_URL` are set in the Vercel project. Routing is hash-based, so no rewrites are needed.
+- **Web app (Vercel):** `vercel.json` runs the web build and packages notices. The `VITE_FIREBASE_*` variables and `VITE_RUNNER_URL` are set in the Vercel project. Routing is hash-based, so no rewrites are needed.
 - **Runner (Render):** a Docker web service from `runner/` (see `render.yaml`). `ALLOWED_ORIGINS` must list the Vercel URL. Setting `ALLOWED_EMAILS` restricts runs to specific accounts.
 - **Firebase:** the deployed domain has to be in Authentication → Settings → Authorized domains, and `firestore.rules` is deployed with `npx firebase-tools deploy --only firestore:rules --project YOUR_PROJECT_ID`.
 
@@ -115,4 +113,12 @@ Each user's data lives in Firestore under `users/{uid}`, and `firestore.rules` o
 
 - The free Render instance sleeps after about 15 minutes idle and has very little CPU, so Java runs there take a few seconds.
 - The runner's isolation is weaker than Piston's (code can reach the network), which is why it requires sign-in.
-- In-browser Java is Java 8 syntax only, and its first run takes about a minute to warm up.
+- Public builds need a reachable Java runner. Browser Java is local-only and supports Java 8 syntax.
+
+## License
+
+The [MIT license](LICENSE) covers original project software. See [scope and credits](THIRD_PARTY.md) for exclusions, instructional material and dependencies. The study map links to external sites. The current local exercises use separate prompts and test inputs.
+
+## Upgrading an existing account
+
+Export a backup before upgrading. Course and problem IDs are unchanged. Rewritten prompts can change expected behavior, so rerun saved solutions. Built-in flashcards use a hash of the question text. Retired cards no longer appear in the daily queue. On Flashcards, choose **Schedule** to enroll new cards for completed lessons. Saved personal cards and notes are separate.
