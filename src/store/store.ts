@@ -1,3 +1,4 @@
+import { checkBackup } from '../lib/backup';
 import { useSyncExternalStore } from 'react';
 import type { CodeRecord, CourseId, CourseState, Flashcard, InterviewSession, ProblemLog, Rating, ReviewItem, Settings } from '../types';
 import { COURSES } from '../types';
@@ -466,6 +467,7 @@ export interface ExportFile {
 
 export async function exportData(): Promise<ExportFile> {
   const repo = await getRepo();
+  await flushAll();
   const code = { python: {}, java: {} } as ExportFile['code'];
   for (const c of COURSES) {
     for (const k of await repo.keys(KEYS.codePrefix(c))) {
@@ -478,7 +480,8 @@ export async function exportData(): Promise<ExportFile> {
 
 export async function importData(raw: unknown): Promise<void> {
   const data = raw as ExportFile;
-  if (!data || data.app !== 'dsa-forge' || data.version !== 1 || !data.courses) throw new Error('This is not a DSA Forge export file.');
+  checkBackup(raw);
+  await flushAll();
   const repo = await getRepo();
   for (const c of COURSES) {
     for (const k of await repo.keys(KEYS.codePrefix(c))) await repo.del(k);

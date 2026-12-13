@@ -1,3 +1,4 @@
+import { trustsRunner } from '../runnerTrust';
 import { auth } from '../firebase';
 import type { ExecRequest, ExecResult } from './types';
 
@@ -38,14 +39,16 @@ export async function pistonExecute(url: string, req: ExecRequest, version: stri
     // So the memory cap is applied to Python only; Java relies on the timeout + -Xmx defaults.
     run_memory_limit: isJava ? -1 : req.memoryMb * 1024 * 1024,
   };
-  const token = await auth.currentUser?.getIdToken().catch(() => null);
+  const token = trustsRunner(url, import.meta.env.VITE_RUNNER_URL)
+    ? await auth.currentUser?.getIdToken().catch(() => null)
+    : null;
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), req.timeoutMs + 40000);
   let data: PistonResponse;
   try {
     const res = await fetch(`${trimUrl(url)}/api/v2/execute`, {
       method: 'POST',
-      // Plain Piston ignores this header; the cloud runner requires it (see runner/server.js).
+      redirect: 'error',
       headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: JSON.stringify(body),
       signal: ctrl.signal,

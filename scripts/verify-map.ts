@@ -19,7 +19,11 @@ for (const q of map.questions as Record<string, any>[]) {
   if (!PATTERN_LABEL[q.pattern]) errors.push(`${at} unknown pattern ${q.pattern}`);
   if (!q.concepts?.length) errors.push(`${at} needs at least one concept`);
   for (const t of q.concepts ?? []) if (!TOPIC_BY_ID[t] || !hasLesson(t)) errors.push(`${at} concept ${t} has no lesson`);
-  if (q.patternTemplate && !getLesson('python', q.patternTemplate).lang?.template) errors.push(`${at} template topic ${q.patternTemplate} has no template`);
+  for (const language of ['python', 'java'] as const) {
+    if (q.patternTemplate && !getLesson(language, q.patternTemplate).lang?.template) {
+      errors.push(`${at} template topic ${q.patternTemplate} has no ${language} template`);
+    }
+  }
   if (!q.warmups?.length || q.warmups.length > 2) errors.push(`${at} needs 1–2 warm-ups`);
   for (const w of q.warmups ?? []) {
     if (!PROBLEM_BY_ID[w]?.builtin) errors.push(`${at} warm-up ${w} is not a built-in problem`);

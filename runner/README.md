@@ -12,8 +12,7 @@ unprivileged `sandbox` user under `prlimit` (memory, process count, file size), 
 time limit, and its output is capped at 1 MB. Runs are queued one at a time because the free
 instance has 512 MB of RAM.
 
-Java uses the single-file source launcher (`java Main.java`), which compiles in memory and runs in
-one JVM. On a small CPU that is about twice as fast as calling `javac` and then `java`.
+A warm compiler (`CompileServer.java`) compiles Java submissions. Each submission runs in a fresh JVM.
 
 ## Environment
 
@@ -26,7 +25,9 @@ one JVM. On a small CPU that is about twice as fast as calling `javac` and then 
 
 ## Run locally
 
+Replace `your-dev-id` with the frontend development project ID and set `VITE_RUNNER_URL=http://localhost:10000` in the frontend environment before starting Vite.
+
 ```bash
 docker build -t dsa-runner .
-docker run -p 10000:10000 -e ALLOWED_ORIGINS=http://localhost:5173 dsa-runner
+docker run --rm -p 127.0.0.1:10000:10000 -e FIREBASE_PROJECT_ID=your-dev-id dsa-runner
 ```

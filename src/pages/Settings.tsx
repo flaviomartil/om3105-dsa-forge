@@ -77,6 +77,7 @@ export default function SettingsPage() {
           <button className="btn" onClick={() => void test()} disabled={testing}>{testing ? 'Testing…' : 'Save & test'}</button>
         </div>
         <div className="small muted">
+          Use a server you trust with your code. Only the configured app runner receives sign-in tokens.<br />
           Server status: <span className="mono">{engine.server}</span>
           {engine.server === 'online' && <>, Python: <span className="mono">{pyRt.join(', ') || 'not installed'}</span>, Java: <span className="mono">{javaRt.join(', ') || 'not installed'}</span></>}
         </div>
@@ -122,7 +123,7 @@ export default function SettingsPage() {
         <div className="section-title"><h2>Your data</h2></div>
         <p className="small muted">Both courses, code, notes, flashcards and schedules are stored in your account (Cloud Firestore, cached on this device for offline use). A JSON export is still handy as an extra backup.</p>
         <div className="row wrap">
-          <button className="btn primary" onClick={() => void doExport()}>Export JSON backup</button>
+          <button className="btn primary" onClick={() => void doExport().catch(() => toast('Backup failed. Check your connection and try again.'))}>Export JSON backup</button>
           <button className="btn" onClick={() => file.current?.click()}>Import backup…</button>
           <input ref={file} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void doImport(f); e.target.value = ''; }} />
         </div>
